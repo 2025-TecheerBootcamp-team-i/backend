@@ -62,9 +62,11 @@ services:
           memory: 300M
 
   # 3. Celery 워커
+  # 작업이 대부분 외부 API 호출(Suno/Llama/iTunes)·S3 업로드 등 I/O 바운드이므로
+  # thread 풀을 사용해 단일 프로세스에서 동시 처리 (I/O 대기 중 GIL 해제 → 메모리 효율적 병렬)
   celery:
     image: hhyuninu/2025_techeer_team_i:latest
-    command: celery -A config worker -l info --concurrency=1
+    command: celery -A config worker -l info --pool=threads --concurrency=4
     env_file:
       - .env.production
     depends_on:
